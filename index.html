@@ -169,10 +169,15 @@ input[readonly]{opacity:.75}
 .lg-go{max-width:none;border-radius:99px;padding:15px;font-size:1.05rem;box-shadow:0 5px 0 color-mix(in srgb,var(--ok) 65%,#000)}
 .lg-go:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--ok) 65%,#000)}
 .lg-link{display:inline-block;border:0;background:none;color:var(--ok);font:inherit;font-weight:700;cursor:pointer;padding:6px}
-#lg-forgot{display:block;margin:10px auto 0}
 .lg-alt{margin:18px 0 0;font-size:.95rem}
 .lg-aviso{margin:16px 0 0;color:var(--mute);font-size:.8rem}
 
+/* ---------- Código de recuperação ---------- */
+#rec{position:fixed;inset:0;z-index:35;overflow:auto;display:flex;flex-direction:column;align-items:center;background:var(--bg);padding:max(22px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom))}
+.rc-wrap{width:100%;max-width:440px;margin:auto 0;text-align:center}
+.rc-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.3rem;font-weight:800;letter-spacing:.05em;line-height:1.7;background:var(--card);border-radius:18px;padding:18px 12px;margin:16px 0 12px;box-shadow:var(--sh);user-select:all;word-break:break-word}
+.rc-wrap .btn{max-width:none}
+#lg-forgot,#lg-apagar,#lg-voltar{display:block;margin:10px auto 0}
 /* ---------- Termos de Uso ---------- */
 #termos{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 .tm-wrap{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;flex:1;min-height:0}
@@ -375,6 +380,7 @@ input[readonly]{opacity:.75}
       <button class="btn ghost" id="bk-imp">Importar backup</button>
     </div>
     <input type="file" id="bk-file" accept="application/json,.json,text/plain,.txt" hidden>
+    <button class="btn ghost" id="cfg-cod" style="margin-top:18px">🔑 Gerar novo código de recuperação</button>
     <button class="btn ghost" id="cfg-termos" style="margin-top:18px">📜 Termos de Uso e Responsabilidade</button>
     <button class="btn bad" id="cfg-sair" style="margin-top:18px">Sair da conta</button>
     <button class="btn ghost" id="cfg-fechar">Fechar</button>
@@ -453,9 +459,11 @@ input[readonly]{opacity:.75}
     <p class="lg-s">Sua meta financeira, um passo de cada vez</p>
     <div class="lg-card">
       <h2 id="lg-titulo">Entrar na sua conta</h2>
-      <label for="lg-id">E-mail ou CPF</label>
-      <input id="lg-id" type="text" autocomplete="username" autocapitalize="off" placeholder="digite seu e-mail ou CPF">
-      <label for="lg-pass">Senha</label>
+      <div id="lg-cod-box" hidden>
+        <label for="lg-cod">Código de recuperação</label>
+        <input id="lg-cod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX">
+      </div>
+      <label for="lg-pass" id="lg-pass-l">Senha</label>
       <div class="lg-pw">
         <input id="lg-pass" type="password" autocomplete="current-password" placeholder="Sua senha">
         <button type="button" class="lg-eye" id="lg-eye" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
@@ -468,9 +476,22 @@ input[readonly]{opacity:.75}
       <p class="err" id="lg-err" role="alert"></p>
       <button class="btn lg-go" id="lg-ok">Entrar</button>
       <button class="lg-link" id="lg-forgot">Esqueci minha senha</button>
+      <button class="lg-link" id="lg-apagar" hidden>Perdi o código também: apagar tudo e recomeçar</button>
+      <button class="lg-link" id="lg-voltar" hidden>Voltar</button>
     </div>
-    <p class="lg-alt"><span id="lg-alt-t">Ainda não tem conta?</span> <button class="lg-link" id="lg-troca">Cadastre-se</button></p>
+    <p class="lg-alt" id="lg-alt"><span id="lg-alt-t">Ainda não tem conta?</span> <button class="lg-link" id="lg-troca">Cadastre-se</button></p>
     <p class="lg-aviso">Protótipo: a conta fica só neste aparelho, sem servidor.<br><button type="button" class="lg-link" id="lg-termos">Ver Termos de Uso</button></p>
+  </div>
+</div>
+
+<div id="rec" hidden>
+  <div class="rc-wrap" role="dialog" aria-modal="true" aria-labelledby="rc-t">
+    <h2 id="rc-t">Anote seu código de recuperação</h2>
+    <p class="hint">Se você esquecer a senha, este código é a <b>única</b> forma de recuperar seus dados. Sem a senha e sem o código, ninguém consegue abrir seus cofrinhos, nem o desenvolvedor. Anote no papel ou em um gerenciador de senhas. Ele não será mostrado de novo, mas você pode gerar outro em Configurações.</p>
+    <div class="rc-code" id="rc-code"></div>
+    <button class="btn ghost" id="rc-copiar">Copiar código</button>
+    <label class="tm-ck" for="rc-ck" style="margin-top:14px"><input type="checkbox" id="rc-ck"><span>Anotei o código em um lugar seguro</span></label>
+    <button class="btn" id="rc-ok" disabled>Continuar</button>
   </div>
 </div>
 
@@ -483,10 +504,10 @@ input[readonly]{opacity:.75}
       <p>O Cofrinho Virtual é um protótipo de aplicativo web/móvel, fornecido pelo titular do CNPJ 45.443.610/0001-06 (“Desenvolvedor”), para acompanhamento pessoal de metas financeiras, geração de códigos Pix estáticos (Copia e Cola) com base em dados informados pelo próprio usuário e registro manual de depósitos, retiradas e relatórios.</p>
       <p>O aplicativo não é banco, instituição financeira ou de pagamento, não guarda nem movimenta dinheiro e não faz transferências automáticas. O dinheiro só se move quando o usuário paga o código Pix no aplicativo do próprio banco.</p>
       <h3>2. Armazenamento local e segurança</h3>
-      <p>Os dados cadastrados (acesso por e-mail ou CPF e senha, metas, valores, retiradas e destino Pix: banco, chave, nome e cidade do titular) ficam somente no navegador ou aparelho do usuário (localStorage / sessionStorage). O Desenvolvedor não opera servidor para o aplicativo, não recebe esses dados e não consegue acessá-los, recuperá-los ou apagá-los à distância.</p>
+      <p>Os dados cadastrados (senha de acesso, metas, valores, retiradas e destino Pix: banco, chave, nome e cidade do titular) ficam somente no navegador ou aparelho do usuário (armazenamento local do navegador). O Desenvolvedor não opera servidor para o aplicativo, não recebe esses dados e não consegue acessá-los, recuperá-los ou apagá-los à distância.</p>
       <p>Por ser um protótipo em fase de testes, o usuário reconhece que:</p>
-      <p>(a) a conta e a senha funcionam apenas como bloqueio de tela; os dados guardados no aparelho não são criptografados, e quem tiver acesso ao aparelho e ao navegador pode conseguir lê-los;</p>
-      <p>(b) limpar os dados do navegador, trocar de aparelho ou usar “Esqueci minha senha” na entrada apaga a conta e todos os cofrinhos deste aparelho, e “Esqueci a senha” do Pix apaga os destinos Pix salvos;</p>
+      <p>(a) os dados guardados no aparelho são criptografados (AES-256) com uma chave derivada da senha, mas por ser um protótipo essa proteção não foi auditada por especialistas, e uma senha fraca ou um aparelho com vírus pode expor os dados;</p>
+      <p>(b) não existe recuperação feita pelo Desenvolvedor: se esquecer a senha, só o código de recuperação mostrado na criação da conta abre os dados, e sem a senha e sem o código ninguém consegue recuperá-los; limpar os dados do navegador, trocar de aparelho ou escolher “apagar tudo e recomeçar” apaga a conta e todos os cofrinhos deste aparelho;</p>
       <p>(c) o backup guarda metas, valores e retiradas, mas não inclui o Pix nem a senha, e fazer backups periódicos é responsabilidade do usuário.</p>
       <h3>3. Pix e conferência de dados</h3>
       <p>O usuário é o único responsável pela veracidade da chave, do nome e da cidade informados e por conferir o nome do destinatário no aplicativo do banco antes de pagar. A data e a hora do histórico mostram o momento em que o usuário marcou o valor no aplicativo, e não a confirmação ou liquidação bancária.</p>
@@ -514,25 +535,122 @@ const PESO  = [3, 3, 3, 2, 1, 1];
 let DB = {list: [], last: null}, cur = null, sheetSel = [], modoSel = false, ate = 0, modo = 'abrir', pendente = null, tmr = null;
 const TRAVA_MS = 300000; // tempo até o Pix travar sozinho (5 min)
 const sel = new Set(); // quadradinhos selecionados para gerar um único Pix
-try { const r = JSON.parse(localStorage.getItem(K)); if (r && Array.isArray(r.list)) DB = r; } catch (e) {}
+// ---------- Dados e criptografia ----------
+// Os dados ficam cifrados (AES-256-GCM) neste aparelho. A chave de dados (DEK) é aleatória e fica guardada
+// protegida de duas formas: pela senha (PBKDF2) e pelo código de recuperação. Sem servidor.
+const KV = 'cofrinho_virtual_cofre', KC = 'cofrinho_virtual_conta';
+const IT_SENHA = 600000, IT_COD = 100000;
+const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const enc = new TextEncoder(), dec = new TextDecoder();
+let cofre = null, dek = null, dekKey = null, fila = Promise.resolve();
+const logado = () => !!dek;
 
-// Migração: traz a meta única da primeira versão, se existir
-if (!DB.list.length) {
+const aB64 = u => { let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(t); };
+const deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const aleat = n => crypto.getRandomValues(new Uint8Array(n));
+async function kdf(txt, salt, it) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(txt.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt: salt, iterations: it, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+}
+async function selar(chave, bytes) {
+  const iv = aleat(12);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv: iv}, chave, bytes));
+  return {iv: aB64(iv), ct: aB64(ct)};
+}
+async function abrirSelo(chave, o) { return new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: deB64(o.iv)}, chave, deB64(o.ct))); }
+const chaveDe = bytes => crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']);
+const gerarCodigo = () => Array.from(aleat(24), b => ALFA[b & 31]).join('');
+const normCod = t => t.toUpperCase().replace(/[^A-Z2-9]/g, '');
+const fmtCod = c => c.match(/.{4}/g).join('-');
+
+const lerCofre = () => { try { const c = JSON.parse(localStorage.getItem(KV)); return c && c.v === 2 && c.s && c.wp && c.wr && c.rs && c.dados ? c : null; } catch (e) { return null; } };
+const temCofre = () => { try { return localStorage.getItem(KV) !== null; } catch (e) { return false; } };
+const temAntigo = () => { try { return localStorage.getItem(K) !== null || localStorage.getItem(K1) !== null; } catch (e) { return false; } };
+
+// Dados da versão antiga (sem criptografia), se existirem. Só leitura: quem apaga é criarConta, depois de conferir.
+function lerAntigo() {
+  let r = null;
+  try { const x = JSON.parse(localStorage.getItem(K)); if (x && Array.isArray(x.list)) r = x; } catch (e) {}
+  if (!r || !r.list.length) {
+    try {
+      const o = JSON.parse(localStorage.getItem(K1));
+      if (o && Array.isArray(o.cells) && o.total) {
+        const c = {id: Date.now(), name: o.name, total: o.total, cells: o.cells, done: !!o.done};
+        if (o.extra > 0) c.cells.push(...fatiar(o.extra, true, true));
+        r = r || {list: [], last: null};
+        r.list.push(c);
+      }
+    } catch (e) {}
+  }
+  if (r) delete r.pw; // a senha do Pix antiga deixa de existir: agora é a mesma da conta
+  return r;
+}
+
+async function criarConta(pw) {
+  const antigo = lerAntigo(), db = antigo || {list: [], last: null};
+  const dekB = aleat(32), cod = gerarCodigo(), sl = aleat(16), rs = aleat(16);
+  const [kp, kr, key] = await Promise.all([kdf(pw, sl, IT_SENHA), kdf(cod, rs, IT_COD), chaveDe(dekB)]);
+  const c = {v: 2, s: aB64(sl), it: IT_SENHA, wp: await selar(kp, dekB), rs: aB64(rs), rit: IT_COD, wr: await selar(kr, dekB),
+             dados: await selar(key, enc.encode(JSON.stringify(db))), em: Date.now()};
   try {
-    const o = JSON.parse(localStorage.getItem(K1));
-    if (o && Array.isArray(o.cells) && o.total) {
-      const c = {id: Date.now(), name: o.name, total: o.total, cells: o.cells, done: !!o.done};
-      if (o.extra > 0) c.cells.push(...fatiar(o.extra, true, true));
-      DB.list.push(c);
-      save();
-    }
-  } catch (e) {}
+    localStorage.setItem(KV, JSON.stringify(c));
+    const lido = lerCofre(); // confere que o que foi gravado abre, ANTES de apagar os dados antigos
+    const chk = JSON.parse(dec.decode(await abrirSelo(key, lido.dados)));
+    if (chk.list.length !== db.list.length) throw new Error('conferência');
+  } catch (e) { try { localStorage.removeItem(KV); } catch (e2) {} throw e; }
+  cofre = c; dek = dekB; dekKey = key; DB = db;
+  try { [KC, K, K1].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  return cod;
+}
+
+async function entrarCom(pw) { // lança erro se a senha estiver errada
+  const c = lerCofre();
+  if (!c) throw 'nocofre';
+  const kp = await kdf(pw, deB64(c.s), c.it);
+  const dekB = await abrirSelo(kp, c.wp);
+  const key = await chaveDe(dekB);
+  const db = JSON.parse(dec.decode(await abrirSelo(key, c.dados)));
+  if (!db || !Array.isArray(db.list)) throw 'nocofre';
+  cofre = c; dek = dekB; dekKey = key; DB = db;
+}
+
+async function recuperar(cod, nova) { // abre com o código de recuperação e define uma nova senha
+  const c = lerCofre(), n = normCod(cod);
+  if (!c || n.length !== 24) throw 'cod';
+  let dekB;
+  try { dekB = await abrirSelo(await kdf(n, deB64(c.rs), c.rit), c.wr); } catch (e) { throw 'cod'; }
+  const key = await chaveDe(dekB);
+  const db = JSON.parse(dec.decode(await abrirSelo(key, c.dados)));
+  const sl = aleat(16), kp = await kdf(nova, sl, IT_SENHA);
+  const novos = {s: aB64(sl), it: IT_SENHA, wp: await selar(kp, dekB)}, antes = {s: c.s, it: c.it, wp: c.wp};
+  Object.assign(c, novos);
+  try { localStorage.setItem(KV, JSON.stringify(c)); } catch (e) { Object.assign(c, antes); throw e; }
+  cofre = c; dek = dekB; dekKey = key; DB = db;
+}
+
+async function gerarNovoCodigo() { // o código antigo deixa de funcionar
+  const cod = gerarCodigo(), rs = aleat(16), kr = await kdf(cod, rs, IT_COD);
+  const novos = {rs: aB64(rs), rit: IT_COD, wr: await selar(kr, dek)}, antes = {rs: cofre.rs, rit: cofre.rit, wr: cofre.wr};
+  Object.assign(cofre, novos);
+  try { localStorage.setItem(KV, JSON.stringify(cofre)); } catch (e) { Object.assign(cofre, antes); throw e; }
+  return cod;
+}
+
+async function senhaConfere(pw) { // usado na confirmação de senha (Pix, excluir)
+  try { await abrirSelo(await kdf(pw, deB64(cofre.s), cofre.it), cofre.wp); return true; } catch (e) { return false; }
 }
 
 function save() {
-  let ok = true;
-  try { localStorage.setItem(K, JSON.stringify(DB)); } catch (e) { ok = false; }
-  $('warn').hidden = ok;
+  if (!dek || !cofre) return;
+  const snap = JSON.stringify(DB), c = cofre, k = dekKey;
+  fila = fila.then(async () => {
+    let ok = true;
+    try {
+      c.dados = await selar(k, enc.encode(snap));
+      localStorage.setItem(KV, JSON.stringify(c));
+    } catch (e) { ok = false; }
+    $('warn').hidden = ok;
+  });
 }
 
 // ---------- Temas ----------
@@ -577,22 +695,7 @@ function escolherTema(id) {
 }
 
 // ---------- Senha do Pix ----------
-// PROTÓTIPO: a senha trava a tela do Pix, mas os dados NÃO são criptografados.
-// No app real, trocar por Keychain (iOS) / Keystore (Android) e autenticação de verdade.
-const hashSenha = str => { // ofuscação (cyrb53), não é segurança
-  str = 'cofrinho:' + str;
-  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-  for (let i = 0, ch; i < str.length; i++) {
-    ch = str.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
-  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
-  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
-};
+// É a MESMA senha da conta, conferida abrindo o cofre cifrado.
 // A senha é pedida a CADA entrada no cadastro do Pix (e ao excluir). Ao sair da tela, a porta fecha.
 function atualizarDest() {
   const p = cur.pix;
@@ -609,13 +712,10 @@ function bloquear() {
 
 function garantirDesbloqueio(cb) {
   pendente = cb;
-  modo = DB.pw ? 'abrir' : 'criar';
-  $('lk-title').textContent = modo === 'criar' ? 'Criar senha do Pix' : 'Desbloquear Pix';
-  $('lk-hint').textContent = modo === 'criar'
-    ? 'Esta senha trava a tela do Pix. Use uma senha exclusiva deste app, com pelo menos 8 caracteres. Protótipo: os dados ainda não são criptografados.'
-    : 'Digite a senha para acessar o cadastro do Pix.';
-  $('lk-conf').hidden = modo !== 'criar';
-  $('lk-forgot').hidden = modo === 'criar';
+  $('lk-title').textContent = 'Confirme sua senha';
+  $('lk-hint').textContent = 'Digite a senha da sua conta para continuar.';
+  $('lk-conf').hidden = true;
+  $('lk-forgot').hidden = true;
   $('lk-err').textContent = '';
   $('lock').hidden = false;
   $('lk-pass').focus();
@@ -1036,36 +1136,26 @@ $('btn-del').onclick = () => {
     save();
     home();
   };
-  if (DB.pw) garantirDesbloqueio(excluir); else excluir();
+  garantirDesbloqueio(excluir);
 };
 
 // ---------- Senha: eventos ----------
 function fecharLock() { $('lock').hidden = true; $('lk-pass').value = ''; $('lk-pass2').value = ''; }
 const erro = m => { $('lk-err').textContent = m; };
-$('lk-ok').onclick = () => {
-  const s = $('lk-pass').value;
-  if (modo === 'criar') {
-    if (s.length < 8) return erro('Use pelo menos 8 caracteres.');
-    if (s !== $('lk-pass2').value) return erro('As senhas não conferem.');
-    DB.pw = hashSenha(s);
-    save();
-  } else if (hashSenha(s) !== DB.pw) return erro('Senha incorreta.');
+$('lk-ok').onclick = async () => {
+  const sn = $('lk-pass').value, b = $('lk-ok');
+  if (!sn) return erro('Digite a senha.');
+  b.disabled = true;
+  erro('');
+  const ok = await senhaConfere(sn);
+  b.disabled = false;
+  if (!ok) return erro('Senha incorreta.');
   fecharLock();
   const f = pendente;
   pendente = null;
   if (f) f();
 };
 $('lk-cancel').onclick = () => { fecharLock(); pendente = null; };
-$('lk-forgot').onclick = () => {
-  if (!confirm('Isso apaga TODOS os destinos Pix salvos para você criar uma nova senha. Os cofrinhos e o progresso não são afetados. Continuar?')) return;
-  DB.list.forEach(c => { delete c.pix; });
-  delete DB.pw;
-  DB.last = null;
-  save();
-  fecharLock();
-  pendente = null;
-  bloquear();
-};
 ['lk-pass', 'lk-pass2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('lk-ok').click(); }));
 
 // ---------- Backup ----------
@@ -1377,96 +1467,123 @@ $('tour-ok').onclick = fecharTour;
 $('tour-guia').onclick = () => { fecharTour(); abrirGuia(); };
 
 // ---------- Conta local (login) ----------
-// PROTÓTIPO: sem servidor. A conta fica só neste aparelho e apenas trava a tela; os dados NÃO são criptografados.
-// No app real, trocar por login de verdade (servidor) e biometria nativa.
-const KC = 'cofrinho_virtual_conta', KS = 'cofrinho_sessao';
+// Sem servidor: a conta existe só neste aparelho. A senha abre o cofre cifrado; o código de recuperação é a reserva.
 let modoLg = 'entrar', falhasLg = 0, bloqLg = 0;
-const lerConta = () => { try { const c = JSON.parse(localStorage.getItem(KC)); return c && c.s && c.i && c.h ? c : null; } catch (e) { return null; } };
-const logado = () => { try { return sessionStorage.getItem(KS) === '1'; } catch (e) { return false; } };
-const hId = (s, v) => hashSenha('id|' + s + '|' + v);
-const hPw = (s, v) => hashSenha('pw|' + s + '|' + v);
+const cripOk = () => !!(window.isSecureContext && window.crypto && crypto.subtle);
 const erroLg = m => { $('lg-err').textContent = m; };
-
-function idNorm(v) {
-  v = v.trim();
-  if (v.indexOf('@') >= 0) { v = v.toLowerCase(); return (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 77) ? v : null; }
-  const d = v.replace(/\D/g, '');
-  return cpfOk(d) ? d : null;
-}
 
 function modoLogin(m) {
   modoLg = m;
-  const cad = m === 'criar';
-  $('lg-titulo').textContent = cad ? 'Criar sua conta' : 'Entrar na sua conta';
-  $('lg-ok').textContent = cad ? 'Criar conta' : 'Entrar';
-  $('lg-conf').hidden = !cad;
-  $('lg-forgot').hidden = cad;
+  const cad = m === 'criar', rec = m === 'recuperar';
+  $('lg-titulo').textContent = cad ? 'Criar sua conta' : rec ? 'Recuperar acesso' : 'Entrar na sua conta';
+  $('lg-ok').textContent = cad ? 'Criar conta' : rec ? 'Recuperar acesso' : 'Entrar';
+  $('lg-cod-box').hidden = !rec;
+  $('lg-pass-l').textContent = rec ? 'Nova senha' : 'Senha';
+  $('lg-conf').hidden = !(cad || rec);
+  $('lg-forgot').hidden = m !== 'entrar';
+  $('lg-apagar').hidden = !rec;
+  $('lg-voltar').hidden = !rec;
+  $('lg-alt').hidden = rec || (m === 'entrar' && temCofre());
   $('lg-alt-t').textContent = cad ? 'Já tem conta?' : 'Ainda não tem conta?';
   $('lg-troca').textContent = cad ? 'Entrar' : 'Cadastre-se';
-  $('lg-pass').autocomplete = cad ? 'new-password' : 'current-password';
-  $('lg-hint').textContent = cad && DB.list.length ? 'Seus cofrinhos atuais continuam salvos e passam a ser protegidos por esta conta.' : '';
+  $('lg-pass').autocomplete = (cad || rec) ? 'new-password' : 'current-password';
+  $('lg-pass').placeholder = (cad || rec) ? 'Mínimo de 10 caracteres' : 'Sua senha';
+  $('lg-hint').textContent = cad ? (temAntigo() ? 'Seus cofrinhos atuais continuam salvos e passam a ser protegidos por esta senha.' : 'Dica: use uma frase longa que só você saiba.')
+    : rec ? 'Digite o código que você anotou ao criar a conta e escolha uma nova senha.' : '';
   $('lg-hint').hidden = !$('lg-hint').textContent;
   erroLg('');
 }
 
 function abrirLogin() {
-  ['sheet', 'rel', 'rt1', 'rt2', 'cfg', 'guia', 'tour', 'temas', 'lock', 'win'].forEach(id => { $(id).hidden = true; });
+  ['sheet', 'rel', 'rt1', 'rt2', 'cfg', 'guia', 'tour', 'temas', 'lock', 'win', 'rec'].forEach(id => { $(id).hidden = true; });
   $('lg-pig').src = document.querySelector('.pig').src;
-  $('lg-id').value = '';
-  $('lg-pass').value = '';
-  $('lg-pass2').value = '';
+  ['lg-cod', 'lg-pass', 'lg-pass2'].forEach(id => { $(id).value = ''; });
   $('lg-pass').type = $('lg-pass2').type = 'password';
-  modoLogin(lerConta() ? 'entrar' : 'criar');
+  modoLogin(temCofre() ? 'entrar' : 'criar');
   $('login').hidden = false;
+  $('lg-ok').disabled = !cripOk();
+  if (!cripOk()) erroLg('Este navegador ou endereço não permite criptografia. Abra o app pelo endereço https.');
   window.scrollTo(0, 0);
 }
 
 function entrar() {
-  try { sessionStorage.setItem(KS, '1'); } catch (e) {}
   $('login').hidden = true;
-  $('lg-pass').value = '';
-  $('lg-pass2').value = '';
+  ['lg-cod', 'lg-pass', 'lg-pass2'].forEach(id => { $(id).value = ''; });
   home();
 }
 
-$('lg-ok').onclick = () => {
+function mostrarCodigo(cod, depois) {
+  $('rc-code').textContent = fmtCod(cod);
+  $('rc-copiar').textContent = 'Copiar código';
+  $('rc-ck').checked = false;
+  $('rc-ok').disabled = true;
+  $('rec').hidden = false;
+  $('rc-ok').onclick = () => { $('rec').hidden = true; $('rc-code').textContent = ''; if (depois) depois(); };
+}
+$('rc-ck').onchange = () => { $('rc-ok').disabled = !$('rc-ck').checked; };
+$('rc-copiar').onclick = async () => {
+  try { await navigator.clipboard.writeText($('rc-code').textContent); $('rc-copiar').textContent = 'Copiado ✔'; }
+  catch (e) { $('rc-copiar').textContent = 'Não copiou: selecione o código e copie'; }
+};
+
+$('lg-ok').onclick = async () => {
+  if (!cripOk()) return;
   const agora = Date.now();
   if (agora < bloqLg) return erroLg('Muitas tentativas. Aguarde ' + Math.ceil((bloqLg - agora) / 1000) + ' segundos.');
-  const idv = idNorm($('lg-id').value), pw = $('lg-pass').value;
-  if (!idv) return erroLg('Informe um e-mail ou CPF válido.');
-  if (modoLg === 'criar') {
-    if (pw.length < 8) return erroLg('Use pelo menos 8 caracteres na senha.');
-    if (pw !== $('lg-pass2').value) return erroLg('As senhas não conferem.');
-    const s = Math.random().toString(36).slice(2, 10);
-    try { localStorage.setItem(KC, JSON.stringify({s: s, i: hId(s, idv), h: hPw(s, pw), em: Date.now()})); }
-    catch (e) { return erroLg('Não foi possível salvar a conta neste navegador.'); }
+  const pw = $('lg-pass').value, btn = $('lg-ok'), rotulo = btn.textContent;
+  if (modoLg === 'entrar') {
+    if (!temCofre()) { modoLogin('criar'); return erroLg('Ainda não há conta neste aparelho. Crie uma.'); }
+    if (!pw) return erroLg('Digite a senha.');
   } else {
-    const c = lerConta();
-    if (!c) { modoLogin('criar'); return erroLg('Ainda não há conta neste aparelho. Crie uma.'); }
-    if (hId(c.s, idv) !== c.i || hPw(c.s, pw) !== c.h) {
-      if (++falhasLg >= 5) { bloqLg = agora + 30000; falhasLg = 0; }
-      return erroLg('E-mail/CPF ou senha incorretos.');
-    }
+    if (pw.length < 10) return erroLg('Use pelo menos 10 caracteres na senha.');
+    if (pw !== $('lg-pass2').value) return erroLg('As senhas não conferem.');
   }
-  falhasLg = 0;
-  entrar();
+  btn.disabled = true;
+  btn.textContent = 'Aguarde…';
+  erroLg('');
+  const falhou = m => { if (++falhasLg >= 5) { bloqLg = Date.now() + 30000; falhasLg = 0; } erroLg(m); };
+  try {
+    if (modoLg === 'criar') {
+      let cod;
+      try { cod = await criarConta(pw); } catch (e) { return erroLg('Não foi possível criar a conta neste navegador.'); }
+      falhasLg = 0;
+      $('login').hidden = true;
+      mostrarCodigo(cod, entrar);
+    } else if (modoLg === 'recuperar') {
+      try { await recuperar($('lg-cod').value, pw); }
+      catch (e) { return falhou(e === 'cod' ? 'Código incorreto. Confira as letras e os números.' : 'Não foi possível recuperar o acesso.'); }
+      falhasLg = 0;
+      entrar();
+    } else {
+      try { await entrarCom(pw); }
+      catch (e) { return e === 'nocofre' ? erroLg('Os dados deste aparelho estão ilegíveis. Use “Esqueci minha senha”.') : falhou('Senha incorreta.'); }
+      falhasLg = 0;
+      entrar();
+    }
+  } finally { btn.disabled = false; btn.textContent = rotulo; }
 };
-$('lg-troca').onclick = () => modoLogin(modoLg === 'criar' ? 'entrar' : 'criar');
+$('lg-troca').onclick = () => { if (modoLg === 'entrar' && temCofre()) return; modoLogin(modoLg === 'criar' ? 'entrar' : 'criar'); };
 $('lg-eye').onclick = () => {
   const ver = $('lg-pass').type === 'password';
   $('lg-pass').type = $('lg-pass2').type = ver ? 'text' : 'password';
   $('lg-eye').setAttribute('aria-label', ver ? 'Ocultar senha' : 'Mostrar senha');
 };
-$('lg-forgot').onclick = () => {
-  if (!confirm('Sem servidor, o app não consegue enviar e-mail de recuperação. Para criar uma nova senha, ele precisa APAGAR a conta e TODOS os cofrinhos deste aparelho. Se você tiver um backup, dá para importar depois. Continuar?')) return;
+$('lg-forgot').onclick = () => { ['lg-cod', 'lg-pass', 'lg-pass2'].forEach(id => { $(id).value = ''; }); modoLogin('recuperar'); };
+$('lg-voltar').onclick = () => { ['lg-cod', 'lg-pass', 'lg-pass2'].forEach(id => { $(id).value = ''; }); modoLogin('entrar'); };
+$('lg-apagar').onclick = () => {
+  if (!confirm('Sem a senha e sem o código, não existe como abrir seus dados. Para criar uma nova senha, é preciso APAGAR a conta e TODOS os cofrinhos deste aparelho. Se você tiver um backup, dá para importar depois (o backup não inclui o Pix). Continuar?')) return;
   if (!confirm('Última confirmação: apagar todos os cofrinhos, valores, retiradas e Pix deste aparelho?')) return;
-  try { [KC, K, K1].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem(KS); } catch (e) {}
-  DB = {list: [], last: null};
-  cur = null;
+  try { [KV, KC, K, K1].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  cofre = null; dek = null; dekKey = null; DB = {list: [], last: null}; cur = null;
   modoLogin('criar');
 };
-['lg-id', 'lg-pass', 'lg-pass2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('lg-ok').click(); }));
-$('cfg-sair').onclick = () => { try { sessionStorage.removeItem(KS); } catch (e) {} cur = null; abrirLogin(); };
+['lg-cod', 'lg-pass', 'lg-pass2'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('lg-ok').click(); }));
+$('cfg-sair').onclick = () => { cofre = null; dek = null; dekKey = null; DB = {list: [], last: null}; cur = null; abrirLogin(); };
+$('cfg-cod').onclick = () => garantirDesbloqueio(async () => {
+  if (!confirm('Gerar um novo código de recuperação? O código antigo deixa de funcionar.')) return;
+  try { mostrarCodigo(await gerarNovoCodigo(), null); }
+  catch (e) { alert('Não foi possível gerar o novo código. O código antigo continua valendo.'); }
+});
 
 // ---------- Banco (lista) e nome completo no cadastro do Pix ----------
 const BANCOS_LISTA = [...$('p-banco-sel').options].map(o => o.value).filter(v => v && v !== '__outro');
@@ -1499,7 +1616,7 @@ function prevPix() {
 
 // ---------- Termos de Uso (aceite obrigatório) ----------
 // Para publicar uma nova versão do texto, troque TERMOS_V: todos voltam a ver o aceite.
-const TERMOS_V = '1.0', KT = 'cofrinho_virtual_termos';
+const TERMOS_V = '1.1', KT = 'cofrinho_virtual_termos';
 let termosSessao = false, termosApos = null;
 const lerTermos = () => { try { const t = JSON.parse(localStorage.getItem(KT)); return t && t.v ? t : null; } catch (e) { return null; } };
 const termosAceitos = () => termosSessao || (lerTermos() || {}).v === TERMOS_V;
